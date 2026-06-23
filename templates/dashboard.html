@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MusicVerse Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+    body, html {
+        height: 100%;
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        overflow-x: hidden;
+    }
+    #vanta-net {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+    }
+    /* This rule hides all page-containers by default.
+      We will show the dashboard-page with JavaScript on load.
+    */
+    .page-container { 
+        display: none; 
+        position: relative; 
+        z-index: 10; 
+        min-height: 100vh; 
+        color: #E0E0E0; 
+    }
+    .space-circle { position: relative; z-index: 10; transition: transform 0.5s, box-shadow 0.5s; will-change: transform; cursor: pointer; }
+    .space-circle:hover { transform: scale(1.5); box-shadow: 0 8px 16px rgba(0,0,0,0.8); z-index: 20; }
+    .hidden-options-menu { position: absolute; top: 100%; right: 0; margin-top: 0.5rem; background-color: rgba(31,41,55,0.95); border-radius: 0.5rem; padding: 0.25rem 0; z-index: 30; min-width: 140px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+    .hidden-options-menu button { display: block; width: 100%; text-align: left; padding: 0.5rem 1rem; color: white; background: transparent; border: none; cursor: pointer; font-size: 0.95rem; }
+    .hidden-options-menu button:hover { background-color: rgba(55,65,81,0.9); }
+</style>
+</head>
+<body>
+
+<div id="vanta-net"></div>
+
+<div id="dashboard-page" class="page-container p-6 md:p-12 overflow-y-auto flex flex-col items-center">
+    <h1 class="text-4xl font-bold mb-12 text-center text-white">MusicVerse</h1>
+    <div class="flex flex-row justify-center items-center gap-20 flex-wrap">
+        
+        <div onclick="goToHomePage()" class="space-circle w-32 h-32 md:w-48 md:h-48 rounded-full flex flex-col items-center justify-center text-white shadow-lg hover:shadow-2xl" style="background-color: rgba(75, 85, 99, 0.8);">
+            <i class="fas fa-home text-4xl mb-2"></i>
+            <span class="font-semibold text-lg">Home</span>
+        </div>
+        
+        <div onclick="goToRecommendPage()" class="space-circle w-32 h-32 md:w-48 md:h-48 rounded-full flex flex-col items-center justify-center text-white shadow-lg hover:shadow-2xl" style="background: linear-gradient(to bottom right, rgba(168, 85, 247, 0.8), rgba(99, 102, 241, 0.8));">
+            <i class="fas fa-sun text-4xl mb-2"></i>
+            <span class="font-semibold text-center text-lg px-2">Time Space</span>
+        </div>
+        
+      
+        
+    
+   
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta/dist/vanta.net.min.js"></script>
+
+<script>
+// --- VANTA Background ---
+VANTA.NET({
+    el: "#vanta-net",
+    mouseControls: true,
+    touchControls: true,
+    gyroControls: false,
+    minHeight: 200,
+    minWidth: 200,
+    scale: 1.00,
+    scaleMobile: 1.00,
+    color: 0x3b82f6,
+    backgroundColor: 0x121212,
+    points: 12,
+    maxDistance: 25,
+    spacing: 18
+});
+
+// --- NEW: Navigation Functions ---
+
+// This function navigates to the /home URL (which renders home2.html)
+function goToHomePage() {
+    console.log("Navigating to /home...");
+    window.location.href = '/home';
+}
+
+// This function navigates to the /recommend URL (which renders recommend.html)
+function goToRecommendPage() {
+    console.log("Navigating to /recommend...");
+    window.location.href = '/recommend';
+}
+
+// --- All the old SPA functions (navigateTo, fetchHomeSongs, etc.) are REMOVED. ---
+
+
+// This function runs when the page loads, making the dashboard visible.
+window.onload = () => {
+    document.getElementById('dashboard-page').style.display = 'flex';
+}
+</script>
+
+</body>
+</html>

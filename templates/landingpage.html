@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MusicVerse Landing Page</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+    #vanta-bg {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      top: 0;
+      left: 0;
+    }
+    .page-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- VANTA Background -->
+  <div id="vanta-bg"></div>
+
+  <!-- Landing Page -->
+  <div id="landing-page" class="page-container">
+    <div class="space-y-8 bg-gray-900 bg-opacity-80 p-10 rounded-2xl shadow-xl">
+      <div>
+        <h1 class="text-6xl md:text-8xl font-bold mb-4 text-white">MusicVerse</h1>
+        <p class="text-lg md:text-xl text-gray-400">Your personalized music universe.</p>
+      </div>
+      <div class="flex flex-col md:flex-row items-center gap-4 justify-center">
+        <!-- Redirect to signup.html -->
+        <button onclick="window.location.href='/signup'" 
+          class="px-8 py-3 rounded-full text-white font-semibold text-lg bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-lg">
+          New User
+        </button>
+
+        <!-- Redirect to login.html -->
+        <button onclick="window.location.href='/login'" 
+          class="px-8 py-3 rounded-full text-indigo-600 font-semibold text-lg bg-gray-800 hover:bg-gray-700 transition-colors shadow-lg">
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js + Vanta.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta/dist/vanta.net.min.js"></script>
+  <script>
+    VANTA.NET({
+      el: "#vanta-bg",
+      mouseControls: true,
+      touchControls: true,
+      gyroControls: false,
+      minHeight: 200.00,
+      minWidth: 200.00,
+      scale: 1.00,
+      scaleMobile: 1.00,
+      color: 0x3b82f6,        // Blue net lines
+      backgroundColor: 0x121212, // Dark background
+      points: 15.00,
+      maxDistance: 20.00,
+      spacing: 18.00
+    })
+  </script>
+</body>
+</html>

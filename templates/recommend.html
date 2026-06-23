@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MusicVerse | Recommendations</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Added Font-Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- Added Confetti Script -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Inter', sans-serif;
+    color: white;
+    overflow-x: hidden;
+  }
+
+  #vanta-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  .logo-glow {
+    background: linear-gradient(90deg,#818cf8,#c084fc);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow:0 0 20px rgba(129,140,248,0.3);
+  }
+  
+  .logout-btn {
+    background: #c53030 !important;
+    color: white !important;
+  }
+
+  .logout-btn:hover {
+    background: #e53e3e !important;
+  }
+
+ 
+  /* ⭐️ UPDATED THIS RULE ⭐️ */
+  h2 {
+    color: white; /* Fallback */
+    /* Added gradient to match logo */
+    background: linear-gradient(90deg,#818cf8,#c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    
+    margin-top: 60px;
+    margin-bottom: 30px;
+    text-align: center;
+    font-size: 6rem;    /* <-- ENLARGED to 6rem (96px) */
+    font-weight: 800;     /* <-- Made bolder */
+    text-transform: uppercase; /* <-- Added style */
+    letter-spacing: 0.05em;   /* <-- Added style */
+  }
+
+  .scroll-row {
+    display: flex;
+    overflow-x: auto;
+    gap: 25px; 
+    padding-left: 40px;
+    padding-right: 40px;
+    padding-bottom: 10px; 
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scroll-row::-webkit-scrollbar { display: none; }
+
+
+  /* Updated Song Card styles */
+  .song-card {
+    background: rgba(31,41,55,0.85); 
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 15px;
+    padding: 12px;
+    width: 240px; /* <-- SYNCED with home2.html (w-60) */
+    transition: all 0.3s ease;
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden; /* ⭐️ NEW: keeps the overlay player's corners clipped to the card */
+  }
+
+  .song-card:hover {
+    transform: translateY(-6px) scale(1.02); 
+    box-shadow: 0 8px 20px rgba(129,140,248,0.3);
+  }
+
+  .song-card.active {
+    /* ⭐️ UPDATED: matches home2.html's active-state glow exactly (no scale jump,
+       since the overlay already takes over the whole card visually) */
+    box-shadow: 0 0 25px rgba(59,130,246,0.6);
+    border-color: rgba(129,140,248,0.5);
+  }
+
+  .song-card img {
+    width: 100%;
+    height: 144px; /* <-- SYNCED with home2.html (h-36) */
+    object-cover: cover; 
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  /* ⭐️ REMOVED old .song-card p rule */
+
+  /* ⭐️ ADDED .song-title to match home2.html */
+  .song-title {
+    font-size: 1.125rem; /* 18px */
+    font-weight: 700; /* bold */
+    color: #eee;
+    margin-top: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  /* ⭐️ ADDED .song-singer to match home2.html */
+  .song-singer {
+    font-size: 0.875rem; /* 14px */
+    color: #9CA3AF; /* gray-400 */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .no-songs {
+    text-align: center;
+    color: #bbb;
+    padding: 20px;
+    width: 100%;
+  }
+
+  @keyframes glitter {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+  }
+
+  .liked {
+    background: linear-gradient(90deg,#ff66b2,#ff4b2b,#ff66b2);
+    background-size: 300% 300%;
+    animation: glitter 2s linear infinite;
+    box-shadow: 0 0 20px rgba(255,75,120,0.5);
+    transform: scale(1.05);
+  }
+
+  .like-btn { 
+    transition: all .3s ease; 
+    width: 100%;
+    margin-top: 12px;
+    background: linear-gradient(90deg, #e53935, #ec407a);
+    color: white;
+    font-weight: 600;
+    padding-top: 8px;    /* <-- SYNCED with home2.html (py-2) */
+    padding-bottom: 8px; /* <-- SYNCED with home2.html (py-2) */
+    border-radius: 99px; 
+  }
+  .like-btn:hover {
+    background: linear-gradient(90deg, #ec407a, #e53935);
+  }
+
+  /* ⭐️ UPDATED: player is now an absolute-positioned overlay that takes over
+     the whole card on play, matching home2.html's behavior, instead of a
+     block element that pushed the card taller. */
+  .player-container {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    display: none;
+    z-index: 20;
+    border-radius: 15px; /* matches .song-card's border-radius */
+    margin-top: 0;
+    overflow: hidden;
+  }
+
+  .player-container iframe {
+    width: 100%;
+    height: 100%; /* fills the overlay rather than a fixed 160px */
+    border: 0; 
+    display: block;
+    border-radius: 15px;
+  }
+
+  .fade-in {
+    animation: fadeIn 1s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+
+<body>
+<div id="vanta-bg"></div>
+
+<header class="p-6 flex justify-between items-center relative z-10 fade-in">
+  <!-- LEFT -->
+  <a href="/dashboard.html"
+     class="flex items-center gap-2 text-gray-300 hover:text-white bg-gray-800/70 hover:bg-gray-700 px-4 py-2 rounded-full transition-colors">
+    <i class="fas fa-arrow-left"></i> Back to Dashboard
+  </a>
+  
+  <!-- CENTER -->
+  <h1 class="text-4xl font-bold text-center logo-glow">MusicVerse</h1>
+  
+  <!-- RIGHT -->
+  <div class="flex items-center gap-3">
+      <a href="/home"
+         class="flex items-center gap-2 text-gray-300 hover:text-white bg-gray-800/70 hover:bg-gray-700 px-4 py-2 rounded-full transition-colors">
+        Go to Home
+        <i class="fas fa-home"></i>
+      </a>
+      <a href="/logout"
+         class="flex items-center gap-2 text-white px-4 py-2 rounded-full transition-colors logout-btn"
+         onclick="clearLocalCache()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </a>
+  </div>
+</header>
+
+
+<!-- SECTION 1: PERSONALIZED -->
+<h2>Specially For You</h2>
+<div class="scroll-row fade-in">
+  {% if personalized_songs %}
+    {% for song in personalized_songs %}
+    <div class="song-card" data-video="{{ song.video_id }}">
+      <img src="https://img.youtube.com/vi/{{ song.video_id }}/hqdefault.jpg"
+           alt="{{ song['song name'] }}"
+           onclick="togglePlayer('{{ song.video_id }}', this)">
+
+      <div>
+        <!-- ⭐️ UPDATED CLASSES ⭐️ -->
+        <p class="song-title" title="{{ song['song name'] }}">{{ song['song name'] }}</p>
+        <p class="song-singer" title="{{ song.singer }}">{{ song.singer }}</p>
+
+        <button class="like-btn"
+                onclick="likeSong('{{ song['song name'] }}','{{ song.singer }}', this)">
+          ❤️ Like
+        </button>
+      </div>
+
+      <div class="player-container">
+        <iframe src="" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="no-songs">Like some songs to get personal recommendations!</p>
+  {% endif %}
+</div>
+
+<!-- SECTION 2: TRENDING -->
+<h2>Trending</h2>
+<div class="scroll-row fade-in">
+  {% if trending_songs %}
+    {% for song in trending_songs %}
+    <div class="song-card" data-video="{{ song.video_id }}">
+      <img src="https://img.youtube.com/vi/{{ song.video_id }}/hqdefault.jpg"
+           alt="{{ song['song name'] }}"
+           onclick="togglePlayer('{{ song.video_id }}', this)">
+
+      <div>
+        <!-- ⭐️ UPDATED CLASSES ⭐️ -->
+        <p class="song-title" title="{{ song['song name'] }}">{{ song['song name'] }}</p>
+        <p class="song-singer" title="{{ song.singer }}">{{ song.singer }}</p>
+
+        <button class="like-btn"
+                onclick="likeSong('{{ song['song name'] }}','{{ song.singer }}', this)">
+          ❤️ Like
+        </button>
+      </div>
+
+      <div class="player-container">
+        <iframe src="" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="no-songs">No trending songs right now. Be the first to like one!</p>
+  {% endif %}
+</div>
+
+<!-- SECTION 3: TIME-BASED -->
+<h2>InstantPicks</h2>
+<div class="scroll-row fade-in">
+  {% if time_songs %}
+    {% for song in time_songs %}
+    <div class="song-card" data-video="{{ song.video_id }}">
+      <img src="https://img.youtube.com/vi/{{ song.video_id }}/hqdefault.jpg"
+           alt="{{ song['song name'] }}"
+           onclick="togglePlayer('{{ song.video_id }}', this)">
+
+      <div>
+        <!-- ⭐️ UPDATED CLASSES ⭐️ -->
+        <p class="song-title" title="{{ song['song name'] }}">{{ song['song name'] }}</p>
+        <p class="song-singer" title="{{ song.singer }}">{{ song.singer }}</p>
+
+        <button class="like-btn"
+                onclick="likeSong('{{ song['song name'] }}','{{ song.singer }}', this)">
+          ❤️ Like
+        </button>
+      </div>
+
+      <div class="player-container">
+        <iframe src="" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="no-songs">No songs found for this time of day.</p>
+  {% endif %}
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta/dist/vanta.net.min.js"></script>
+<script>
+  VANTA.NET({
+    el: "#vanta-bg",
+    mouseControls: true,
+    touchControls: true,
+    gyroControls: false,
+    minHeight: 200.00,
+    minWidth: 200.00,
+    scale: 1.00,
+    scaleMobile: 1.00,
+    color: 0x3b82f6,
+    backgroundColor: 0x121212,
+    points: 12.00,
+    maxDistance: 20.00,
+    spacing: 18.00
+  });
+
+  function clearLocalCache() {
+    localStorage.removeItem("likedSongs");
+  }
+
+  function likeSong(title, artist, btn) {
+    event.stopPropagation(); 
+    
+    const key = `${title}-${artist}`;
+    const likedSongs = JSON.parse(localStorage.getItem("likedSongs") || "{}");
+    const isLiked = likedSongs[key];
+
+    if (isLiked) {
+      delete likedSongs[key];
+      btn.classList.remove("liked");
+      btn.textContent = "❤️ Like";
+    } else {
+      likedSongs[key] = true;
+      btn.classList.add("liked");
+      btn.textContent = "💖 Liked";
+      triggerConfetti(btn);
+    }
+    localStorage.setItem("likedSongs", JSON.stringify(likedSongs));
+
+    fetch("/like", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, artist })
+    }).catch(err => console.error("Like error:", err));
+  }
+
+  function triggerConfetti(btn) {
+    const rect = btn.getBoundingClientRect();
+    confetti({
+      particleCount: 25,
+      spread: 60,
+      origin: {
+        x: (rect.left + rect.width / 2) / window.innerWidth,
+        y: (rect.top + rect.height / 2) / window.innerHeight
+      },
+      colors: ["#ff4b5c", "#ff66b2", "#ffffff"],
+      scalar: 0.9,
+      ticks: 90
+    });
+  }
+
+  function togglePlayer(videoId, imgElement) {
+    const card = imgElement.closest(".song-card");
+    const player = card.querySelector(".player-container");
+    const iframe = player.querySelector("iframe");
+
+    const isAlreadyOpen = player.style.display === "block";
+
+    document.querySelectorAll(".player-container").forEach(pc => {
+      const parentCard = pc.closest(".song-card");
+      const f = pc.querySelector("iframe");
+      if (f) f.src = "";
+      pc.style.display = "none";
+      parentCard.classList.remove("active");
+    });
+
+    if (isAlreadyOpen) return; 
+
+    iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+    player.style.display = "block";
+    card.classList.add("active");
+
+    card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }
+
+  window.onload = () => {
+    const serverLikedSongs = {{ liked_songs|default({})|tojson|safe }};
+    
+    const localLikedSongs = JSON.parse(localStorage.getItem("likedSongs") || "{}");
+    const allLiked = { ...serverLikedSongs, ...localLikedSongs };
+    localStorage.setItem("likedSongs", JSON.stringify(allLiked));
+
+    document.querySelectorAll(".like-btn").forEach(btn => {
+      const matches = btn.getAttribute("onclick").match(/'([^']+)'/g) || [];
+      if (matches.length >= 2) {
+        const title = matches[0].replace(/'/g, "");
+        const artist = matches[1].replace(/'/g, "");
+        const key = `${title}-${artist}`;
+        if (allLiked[key]) {
+          btn.classList.add("liked");
+          btn.textContent = "💖 Liked";
+        }
+      }
+    });
+  };
+</script>
+
+</body>
+</html>
