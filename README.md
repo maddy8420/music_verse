@@ -334,10 +334,15 @@ The project serves as a practical implementation of recommendation system concep
 
 ##Snapshots
 <img width="1912" height="907" alt="image" src="https://github.com/user-attachments/assets/71d7068c-442d-478f-999e-9b2d4194a223" />
+
 <img width="1918" height="920" alt="image" src="https://github.com/user-attachments/assets/711c5fbd-1d76-41b6-bb0f-527b4f5f91d7" />
+
 <img width="1918" height="905" alt="image" src="https://github.com/user-attachments/assets/222f82f0-c0ab-416e-9591-b9e3ea20bba2" />
+
 <img width="1912" height="913" alt="image" src="https://github.com/user-attachments/assets/2af5aa42-6593-4b93-bab0-845fe0ccb700" />
+
 <img width="1890" height="917" alt="image" src="https://github.com/user-attachments/assets/3d08e573-821c-47a1-8bf2-96145f903d52" />
+
 <img width="1917" height="910" alt="image" src="https://github.com/user-attachments/assets/66ceb300-2958-4ca4-b7e9-140cc411fa22" />
 
 
