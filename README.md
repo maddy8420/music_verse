@@ -332,7 +332,7 @@ The project serves as a practical implementation of recommendation system concep
 
 ⭐ If you found this project interesting, consider starring the repository.
 
-##Snapshots
+## Snapshots
 <img width="1912" height="907" alt="image" src="https://github.com/user-attachments/assets/71d7068c-442d-478f-999e-9b2d4194a223" />
 
 <img width="1918" height="920" alt="image" src="https://github.com/user-attachments/assets/711c5fbd-1d76-41b6-bb0f-527b4f5f91d7" />
